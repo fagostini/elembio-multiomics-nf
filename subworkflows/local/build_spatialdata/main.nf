@@ -69,7 +69,8 @@ workflow BUILD_SPATIALDATA_SUBWORKFLOW {
                 error "No tiles in RunParameters.json matched patterns ${tile_patterns} (available: ${all_tiles.take(5)}...)"
             }
             log.info "BUILD_SPATIALDATA tile filter: ${tile_patterns} → ${matched.size()} of ${all_tiles.size()} tiles"
-            tile_args = matched.collect { "--tile-filter ${it}" }.join(' ')
+            // --tile-filter is nargs="+": repeating the flag keeps only the last tile
+            tile_args = "--tile-filter ${matched.join(' ')}"
         }
     }
 
