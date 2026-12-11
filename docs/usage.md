@@ -43,8 +43,11 @@ run_directory/
 ```bash
 nextflow run Elembio/elembio-multiomics-nf \
     --run_dir /path/to/aviti/run/directory \
-    -profile docker
+    -profile docker,AVITI24,local
 ```
+
+`local` caps resources at the machine's size and runs containers as your user; see
+[Configuration Profiles](../README.md#configuration-profiles).
 
 ### AWS S3 Data
 

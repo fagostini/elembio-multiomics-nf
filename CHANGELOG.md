@@ -4,6 +4,19 @@ All notable changes to the public `elembio-multiomics-nf` releases are documente
 in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- `-profile local` now caps the `resourceLimits` ceiling at the machine's CPUs and
+  90% of its RAM (never raising a lower cap such as `test`'s), so
+  `-profile docker,AVITI24,local` runs on a workstation instead of failing on
+  requests the machine cannot meet.
+
+### Fixed
+- `-profile local` with Docker: containers run as the host user, with writable
+  `HOME`, numba and matplotlib cache dirs. As root, cells2stats left 0750
+  directories that Nextflow could not read (`AccessDeniedException`).
+
 ## [2.0.1]
 
 ### Fixed

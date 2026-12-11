@@ -174,7 +174,7 @@ This repository is the source of truth for the workflow's documentation: the ful
 | `docker` | Run with Docker containers |
 | `AVITI24` | Per-process CPU/memory/time allocations for full AVITI24 runs (`AVITI` is an alias) |
 | `test` | Smoke run: one tile, chr20 references, and resources sized for them (8 CPU / 28 GB ceiling) |
-| `local` | Execute on a single machine: disables `scratch` staging. No resource opinion |
+| `local` | Execute on a single machine: disables `scratch` staging, caps resources at the machine's size, runs Docker containers as your user |
 
 A profile sets either the **scale** of the run or **where** it executes, so the two
 compose:
@@ -191,11 +191,21 @@ full AVITI24 run, not any particular infrastructure. Adjust the `resourceLimits`
 in `conf/test.config` (smoke) or the per-process values in `conf/AVITI24.config` (full
 run) for your hardware.
 
-**Always pair `local` with a scale profile.** On its own it sets no resources, so a run
-falls back to the generic tiers in `conf/base.config` — `process_high` asks for
-12 CPU / 72 GB under a 48 CPU / 180 GB ceiling, which will not fit a workstation. For
-your own run directory on one machine, use `-profile docker,AVITI24,local` on hardware
-that can meet those allocations, or supply your own resources with `-c my.config`.
+**Always pair `local` with a scale profile.** `local` sets no resource requests of its
+own; it only lowers the `resourceLimits` ceiling to the machine it runs on (all CPUs,
+90% of RAM) and never raises one, so `test` keeps its 8 CPU / 28 GB cap. With
+`-profile docker,AVITI24,local`, steps that ask for more than the machine has (cells2stats
+asks for 46 CPU / 180 GB) are clamped and run slower instead of failing to start. A step
+whose real memory peak exceeds the machine can still fail; supply your own resources
+with `-c my.config` in that case.
+
+With Docker, `local` also runs containers as your user (`docker.runOptions = '-u
+$(id -u):$(id -g)'`) with `HOME`, `NUMBA_CACHE_DIR` and `MPLCONFIGDIR` pointed at `/tmp`.
+As root, cells2stats leaves directories in the work dir that Nextflow cannot read back.
+
+**Disk.** A full run of a 12-well AVITI24 run can need several hundred GB in the work dir
+(STAR index, a copy of `Projection/` for SpatialData assembly, BAMs, and the SpatialData
+stores). Point `-w` at a disk with room to spare.
 
 Compute queues and cloud settings come from your executor configuration (e.g. a Seqera Platform compute environment or a `-c` overlay). Institutional configs from [Elembio/configs](https://github.com/Elembio/configs) are loaded automatically when `--custom_config_base` is set (the default) and the machine is online.
 
