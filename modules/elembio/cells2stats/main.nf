@@ -7,10 +7,12 @@ process CELLS2STATS {
 
     input:
     tuple val(meta), val(run_dir)
-    path run_panel
-    path run_manifest
+    // Stage under subdirs: c2s writes Panel.json / RunManifest.csv /
+    // TargetCellAssignmentManifest.csv into --output . and clobbers same-named inputs.
+    path(run_panel,    stageAs: 'runPanel/*')
+    path(run_manifest, stageAs: 'runManifest/*')
     path segmentation
-    path tca_manifest
+    path(tca_manifest, stageAs: 'tcaManifest/*')
 
     output:
     // Cells2Stats outputs

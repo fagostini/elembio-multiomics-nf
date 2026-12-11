@@ -10,8 +10,8 @@ process BASES2FASTQ {
     path(run_manifest, stageAs: 'runManifest/*')
     path segmentation
     path analysis_region
-    path panel
-    path tca_manifest
+    path(panel,        stageAs: 'runPanel/*')     // b2f writes Panel.json into OUTPUT_DIRECTORY
+    path(tca_manifest, stageAs: 'tcaManifest/*')  // same collision risk as runManifest/
 
     output:
     path "Panel.json"                      , optional: true, emit: panel_json
